@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CGRP Peptide Lucky Wheel</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
+body{display:flex;flex-direction:column;align-items:center;background:#f8f9fa;padding:30px}
+.wrap{position:relative;width:350px;height:350px;margin:20px auto}
+#wheel{width:100%;height:100%;border-radius:50%;position:relative;transition:all 4s cubic-bezier(0.2,0,0.2,1);box-shadow:0 0 20px #ccc}
+#pointer{width:0;height:0;border-left:20px solid transparent;border-right:20px solid transparent;border-top:40px solid #d63031;position:absolute;top:-10px;left:50%;transform:translateX(-50%);z-index:99}
+.item{position:absolute;width:50%;height:50%;transform-origin:bottom right;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:bold;color:#222;padding:5px}
+.btn{margin-top:30px;padding:12px 30px;font-size:18px;background:#2d3436;color:#fff;border:none;border-radius:8px;cursor:pointer}
+.btn:disabled{background:#999;cursor:not-allowed}
+#result{margin-top:20px;font-size:18px;font-weight:bold;color:#d63031;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+    <div id="pointer"></div>
+    <div id="wheel"></div>
+</div>
+<button id="spinBtn" class="btn" onclick="startSpin()">Spin Once Only</button>
+<div id="result">Peptide Raw Material Lucky Draw (Only 1 spin per page)</div>
+
+<script>
+// 5格奖项
+const prizes = [
+    "Free Shipping!",
+    "1 Gift Peptide Product",
+    "2 Gift Peptide Products",
+    "$50 Discount",
+    "Extra Discount on Next Order"
+];
+const colors = ['#FF6B6B','#4ECDC4','#45B7D1','#FFA07A','#98D8C8'];
+const wheel = document.getElementById('wheel');
+const resultText = document.getElementById('result');
+const spinBtn = document.getElementById('spinBtn');
+let deg = 0;
+let spinning = false;
+let hasSpun = false;
+
+function buildWheel(){
+    const num = prizes.length;
+    const perDeg = 360/num;
+    wheel.innerHTML = '';
+    for(let i=0;i<num;i++){
+        const item = document.createElement('div');
+        item.className = 'item';
+        item.style.background = colors[i];
+        item.style.transform = `rotate(${i*perDeg}deg)`;
+        item.style.clipPath = `polygon(0 0, 100% 0, 100% 100%)`;
+        item.innerHTML = `<div style="transform:rotate(${perDeg/2}deg)">${prizes[i]}</div>`;
+        wheel.appendChild(item);
+    }
+}
+
+function startSpin(){
+    if(spinning || hasSpun) return;
+    spinning = true;
+    hasSpun = true;
+    spinBtn.disabled = true; // 转完按钮永久变灰锁定
+    resultText.innerText = 'Spinning...';
+    const randomAdd = 1800 + Math.floor(Math.random()*1800);
+    deg += randomAdd;
+    wheel.style.transform = `rotate(${deg}deg)`;
+
+    setTimeout(()=>{
+        spinning = false;
+        const total = deg % 360;
+        const perDeg = 360/prizes.length;
+        const idx = Math.floor((360 - total) / perDeg) % prizes.length;
+        resultText.innerText = `🎉 Result: ${prizes[idx]}`;
+    },4000)
+}
+buildWheel();
+</script>
+</body>
+</html>
