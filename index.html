@@ -113,7 +113,9 @@
         const wheel = document.getElementById('wheel');
         const spinBtn = document.getElementById('spinBtn');
         const resultText = document.getElementById('resultText');
-        let hasSpun = false;
+
+        // 读取本地存储标记
+        let hasSpun = localStorage.getItem('hasSpun') === 'true';
         const prizeList = [
             "Free Shipping!",
             "1 Gift Peptide Product",
@@ -122,10 +124,18 @@
             "Extra Discount on Next Order"
         ];
 
+        // 页面加载时，如果已经抽过，直接禁用按钮并显示结果
+        if (hasSpun) {
+            spinBtn.disabled = true;
+            resultText.innerHTML = `🎉 You have already spun the wheel!`;
+        }
+
         spinBtn.addEventListener('click', () => {
             if (hasSpun) return;
             hasSpun = true;
             spinBtn.disabled = true;
+            // 写入本地存储，永久标记该浏览器已抽奖
+            localStorage.setItem('hasSpun', 'true');
 
             const randomIndex = Math.floor(Math.random() * 5);
             const totalRotate = 360 * 5 + (360 - (randomIndex * 72) - 36);
@@ -138,5 +148,3 @@
     </script>
 </body>
 </html>
-
-      
