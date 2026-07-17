@@ -1,80 +1,142 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CGRP Peptide Lucky Wheel</title>
-<style>
-*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
-body{display:flex;flex-direction:column;align-items:center;background:#f8f9fa;padding:30px}
-.wrap{position:relative;width:350px;height:350px;margin:20px auto}
-#wheel{width:100%;height:100%;border-radius:50%;position:relative;transition:all 4s cubic-bezier(0.2,0,0.2,1);box-shadow:0 0 20px #ccc}
-#pointer{width:0;height:0;border-left:20px solid transparent;border-right:20px solid transparent;border-top:40px solid #d63031;position:absolute;top:-10px;left:50%;transform:translateX(-50%);z-index:99}
-.item{position:absolute;width:50%;height:50%;transform-origin:bottom right;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:bold;color:#222;padding:5px}
-.btn{margin-top:30px;padding:12px 30px;font-size:18px;background:#2d3436;color:#fff;border:none;border-radius:8px;cursor:pointer}
-.btn:disabled{background:#999;cursor:not-allowed}
-#result{margin-top:20px;font-size:18px;font-weight:bold;color:#d63031;text-align:center}
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Peptide Lucky Wheel</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            background-color: #ffffff;
+        }
+        .wheel-container {
+            position: relative;
+            width: min(90vw, 500px);
+            height: min(90vw, 500px);
+            margin: 20px auto;
+        }
+        #wheel {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 0 20px rgba(0,0,0,0.15);
+            transition: transform 4s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+        .wheel-segment {
+            position: absolute;
+            width: 50%;
+            height: 50%;
+            transform-origin: bottom right;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px;
+        }
+        .wheel-text {
+            font-size: 12px;
+            color: #000;
+            font-weight: 500;
+            text-align: center;
+            max-width: 80%;
+        }
+        .pointer {
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 20px solid transparent;
+            border-right: 20px solid transparent;
+            border-top: 40px solid #c92a2a;
+            z-index: 10;
+        }
+        #spinBtn {
+            padding: 14px 30px;
+            font-size: 18px;
+            cursor: pointer;
+            border: none;
+            background-color: #888;
+            color: white;
+            border-radius: 10px;
+            margin: 15px 0;
+        }
+        #spinBtn:disabled {
+            background-color: #bbb;
+            cursor: default;
+        }
+        #resultText {
+            font-size: 20px;
+            color: #d62828;
+            font-weight: bold;
+            text-align: center;
+        }
+    </style>
 </head>
 <body>
-<div class="wrap">
-    <div id="pointer"></div>
-    <div id="wheel"></div>
-</div>
-<button id="spinBtn" class="btn" onclick="startSpin()">Spin Once Only</button>
-<div id="result">Peptide Raw Material Lucky Draw (Only 1 spin per page)</div>
+    <div class="wheel-container">
+        <div class="pointer"></div>
+        <div id="wheel">
+            <div class="wheel-segment" style="background-color:#ff6b6b; transform: rotate(0deg)">
+                <div class="wheel-text">Free Shipping!</div>
+            </div>
+            <div class="wheel-segment" style="background-color:#4ecdc4; transform: rotate(72deg)">
+                <div class="wheel-text">1 Gift Peptide Product</div>
+            </div>
+            <div class="wheel-segment" style="background-color:#45b7d1; transform: rotate(144deg)">
+                <div class="wheel-text">2 Gift Peptide Products</div>
+            </div>
+            <div class="wheel-segment" style="background-color:#ffaa7e; transform: rotate(216deg)">
+                <div class="wheel-text">$50 Discount</div>
+            </div>
+            <div class="wheel-segment" style="background-color:#a8d8b9; transform: rotate(288deg)">
+                <div class="wheel-text">Extra Discount on Next Order</div>
+            </div>
+        </div>
+    </div>
 
-<script>
-// 5格奖项
-const prizes = [
-    "Free Shipping!",
-    "1 Gift Peptide Product",
-    "2 Gift Peptide Products",
-    "$50 Discount",
-    "Extra Discount on Next Order"
-];
-const colors = ['#FF6B6B','#4ECDC4','#45B7D1','#FFA07A','#98D8C8'];
-const wheel = document.getElementById('wheel');
-const resultText = document.getElementById('result');
-const spinBtn = document.getElementById('spinBtn');
-let deg = 0;
-let spinning = false;
-let hasSpun = false;
+    <button id="spinBtn">Spin Once Only</button>
+    <div id="resultText"></div>
 
-function buildWheel(){
-    const num = prizes.length;
-    const perDeg = 360/num;
-    wheel.innerHTML = '';
-    for(let i=0;i<num;i++){
-        const item = document.createElement('div');
-        item.className = 'item';
-        item.style.background = colors[i];
-        item.style.transform = `rotate(${i*perDeg}deg)`;
-        item.style.clipPath = `polygon(0 0, 100% 0, 100% 100%)`;
-        item.innerHTML = `<div style="transform:rotate(${perDeg/2}deg)">${prizes[i]}</div>`;
-        wheel.appendChild(item);
-    }
-}
+    <script>
+        const wheel = document.getElementById('wheel');
+        const spinBtn = document.getElementById('spinBtn');
+        const resultText = document.getElementById('resultText');
+        let hasSpun = false;
+        const prizeList = [
+            "Free Shipping!",
+            "1 Gift Peptide Product",
+            "2 Gift Peptide Products",
+            "$50 Discount",
+            "Extra Discount on Next Order"
+        ];
 
-function startSpin(){
-    if(spinning || hasSpun) return;
-    spinning = true;
-    hasSpun = true;
-    spinBtn.disabled = true; // 转完按钮永久变灰锁定
-    resultText.innerText = 'Spinning...';
-    const randomAdd = 1800 + Math.floor(Math.random()*1800);
-    deg += randomAdd;
-    wheel.style.transform = `rotate(${deg}deg)`;
+        spinBtn.addEventListener('click', () => {
+            if (hasSpun) return;
+            hasSpun = true;
+            spinBtn.disabled = true;
 
-    setTimeout(()=>{
-        spinning = false;
-        const total = deg % 360;
-        const perDeg = 360/prizes.length;
-        const idx = Math.floor((360 - total) / perDeg) % prizes.length;
-        resultText.innerText = `🎉 Result: ${prizes[idx]}`;
-    },4000)
-}
-buildWheel();
-</script>
+            const randomIndex = Math.floor(Math.random() * 5);
+            const totalRotate = 360 * 5 + (360 - (randomIndex * 72) - 36);
+            wheel.style.transform = `rotate(${totalRotate}deg)`;
+
+            setTimeout(() => {
+                resultText.innerHTML = `🎉 Result: ${prizeList[randomIndex]}`;
+            }, 4000);
+        });
+    </script>
 </body>
 </html>
+
+      
